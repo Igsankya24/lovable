@@ -3,162 +3,311 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Builder Pro (PHP + Versions)</title>
+    <title>AI Architect Pro | Enterprise Edition</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body { min-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background-color: #0f172a; color: white; }
-        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); }
+        :root { --accent: #2563eb; --bg: #0f172a; --panel: #1e293b; }
+        body { min-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background-color: var(--bg); color: white; font-family: 'Inter', system-ui, sans-serif; }
+        .glass { background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(12px); border-color: rgba(255,255,255,0.1); }
         #preview-frame { background: white; border-radius: 8px; width: 100%; height: 100%; border: none; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
-        .active-tab { background: #2563eb !important; color: white; }
+        .active-tab { background: var(--accent) !important; color: white; }
+        .key-row:hover .delete-btn { opacity: 1; }
+        .code-font { font-family: 'Fira Code', 'Cascadia Code', monospace; }
     </style>
 </head>
 <body>
 
-    <header class="h-14 border-b border-slate-700 flex items-center justify-between px-4 flex-shrink-0 glass">
-        <div class="flex items-center space-x-2">
+    <header class="h-14 border-b border-slate-700 flex items-center justify-between px-4 flex-shrink-0 glass z-10">
+        <div class="flex items-center space-x-3">
             <div class="flex space-x-1.5">
-                <div class="w-3 h-3 rounded-full bg-red-500"></div>
-                <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
-                <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                <div class="w-3 h-3 rounded-full bg-red-500 shadow-lg shadow-red-500/20"></div>
+                <div class="w-3 h-3 rounded-full bg-yellow-500 shadow-lg shadow-yellow-500/20"></div>
+                <div class="w-3 h-3 rounded-full bg-green-500 shadow-lg shadow-green-500/20"></div>
             </div>
-            <span class="ml-4 font-bold text-slate-300">PHP Site Architect</span>
+            <span class="ml-2 font-bold tracking-tight text-slate-200">Architect <span class="text-blue-500">Pro</span></span>
         </div>
         
-        <div class="flex items-center bg-slate-800 rounded-lg p-1">
-            <button onclick="setView('preview')" id="btn-preview" class="px-4 py-1 rounded-md text-sm active-tab">Preview</button>
-            <button onclick="setView('code')" id="btn-code" class="px-4 py-1 rounded-md text-sm hover:bg-slate-700">Code</button>
+        <div class="flex items-center bg-slate-900/50 rounded-lg p-1 border border-slate-700">
+            <button onclick="setView('preview')" id="btn-preview" class="px-5 py-1 rounded-md text-xs font-semibold transition-all active-tab">PREVIEW</button>
+            <button onclick="setView('code')" id="btn-code" class="px-5 py-1 rounded-md text-xs font-semibold transition-all hover:text-white text-slate-400">CODE</button>
         </div>
 
-        <div class="flex gap-2">
-            <select id="mode-selector" class="bg-slate-700 text-xs rounded px-2 outline-none border border-slate-600">
-                <option value="html">HTML/JS</option>
-                <option value="php">PHP/Backend</option>
-            </select>
-            <button onclick="downloadCode()" class="bg-blue-600 hover:bg-blue-500 px-3 py-1.5 rounded-md text-sm font-bold flex items-center gap-2">
-                Download
-            </button>
-        </div>
+        <button onclick="downloadCode()" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition-all shadow-lg shadow-blue-600/20">
+            DOWNLOAD
+        </button>
     </header>
 
     <div class="flex flex-1 overflow-hidden">
-        <aside class="w-64 border-r border-slate-700 flex flex-col flex-shrink-0 glass">
-            <div class="p-4 border-b border-slate-700">
-                <button onclick="createNewProject()" class="w-full bg-blue-600 hover:bg-blue-500 py-2 rounded-lg font-bold transition">+ New Project</button>
+        <aside class="w-64 border-r border-slate-800 flex flex-col flex-shrink-0 glass">
+            <div class="p-4 border-b border-slate-800">
+                <button onclick="createNewProject()" class="w-full bg-slate-100 hover:bg-white text-slate-900 py-2 rounded-lg font-bold text-sm transition-transform active:scale-95 shadow-md">
+                    + New Project
+                </button>
             </div>
             
-            <div class="flex-1 overflow-y-auto no-scrollbar">
-                <div class="p-2 text-xs font-bold text-slate-500 uppercase tracking-widest">Projects</div>
-                <nav id="project-list" class="px-2 pb-4"></nav>
-                
-                <div class="p-2 text-xs font-bold text-slate-500 uppercase tracking-widest border-t border-slate-800">Versions</div>
-                <nav id="version-list" class="px-2 pb-4 italic text-slate-400 text-xs"></nav>
+            <div class="flex-1 overflow-y-auto no-scrollbar py-4 px-3 space-y-6">
+                <div>
+                    <h3 class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3 px-2">Projects</h3>
+                    <nav id="project-list" class="space-y-1"></nav>
+                </div>
+                <div>
+                    <h3 class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3 px-2">Version History</h3>
+                    <nav id="version-list" class="space-y-1"></nav>
+                </div>
             </div>
 
-            <div class="p-4 border-t border-slate-700">
-                <button onclick="toggleModal(true)" class="flex items-center gap-3 text-slate-400 hover:text-white transition w-full text-sm">
+            <div class="p-4 border-t border-slate-800 bg-slate-900/30">
+                <button onclick="toggleModal(true)" class="flex items-center gap-2 text-slate-400 hover:text-blue-400 transition-colors text-xs font-medium w-full">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
-                    API Settings
+                    API & Key Settings
                 </button>
             </div>
         </aside>
 
-        <main class="flex-1 bg-slate-950 p-4 flex flex-col">
-            <div id="view-preview" class="w-full h-full">
-                <iframe id="preview-frame"></iframe>
+        <main class="flex-1 bg-slate-950 p-4 flex flex-col relative">
+            <div id="view-preview" class="w-full h-full relative">
+                <iframe id="preview-frame" class="shadow-2xl shadow-black/50"></iframe>
             </div>
             <div id="view-code" class="hidden w-full h-full">
-                <textarea id="code-editor" class="w-full h-full bg-slate-900 text-blue-300 p-4 rounded-lg font-mono text-sm outline-none border border-slate-700" spellcheck="false"></textarea>
+                <textarea id="code-editor" class="w-full h-full bg-[#0d1117] text-blue-300 p-6 rounded-lg code-font text-sm outline-none border border-slate-800 shadow-inner" spellcheck="false" readonly></textarea>
             </div>
         </main>
     </div>
 
-    <footer class="p-4 border-t border-slate-700 glass flex-shrink-0">
-        <div class="max-w-5xl mx-auto flex gap-3">
-            <textarea id="user-prompt" rows="1" class="flex-1 bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none text-white resize-none" placeholder="Build a PHP contact form with validation..."></textarea>
-            <button onclick="generateSite()" id="send-btn" class="bg-blue-600 hover:bg-blue-500 px-6 py-2 rounded-xl font-bold transition">Send</button>
+    <footer class="p-4 border-t border-slate-800 glass flex-shrink-0">
+        <div class="max-w-6xl mx-auto flex flex-col gap-3">
+            <div class="flex gap-2 items-center">
+                <select id="active-key-select" class="bg-slate-900 text-[10px] border border-slate-700 rounded-md px-2 py-1.5 outline-none text-slate-300 w-48 focus:border-blue-500"></select>
+                <select id="mode-selector" class="bg-slate-900 text-[10px] border border-slate-700 rounded-md px-2 py-1.5 outline-none text-slate-300 focus:border-blue-500 font-bold">
+                    <option value="html">HTML / Tailwind</option>
+                    <option value="php">PHP / Server-Side</option>
+                </select>
+                <div id="status-indicator" class="text-[10px] uppercase font-bold text-slate-500 ml-auto flex items-center gap-2">
+                    <span id="status-text">System Ready</span>
+                    <div id="status-dot" class="w-2 h-2 rounded-full bg-slate-600"></div>
+                </div>
+            </div>
+            <div class="flex gap-3 relative">
+                <textarea id="user-prompt" rows="1" class="flex-1 bg-slate-900/80 border border-slate-700 rounded-xl px-4 py-3.5 outline-none text-white focus:ring-2 focus:ring-blue-600/50 resize-none transition-all" placeholder="Describe your website or backend logic..."></textarea>
+                <button onclick="generateSite()" id="send-btn" class="bg-blue-600 hover:bg-blue-500 text-white px-8 py-3.5 rounded-xl font-bold transition-all shadow-lg active:scale-95 disabled:opacity-50">
+                    SEND
+                </button>
+            </div>
         </div>
     </footer>
 
-    <div id="settings-modal" class="fixed inset-0 bg-black/80 flex items-center justify-center hidden z-50 p-4">
-        <div class="bg-slate-800 border border-slate-700 w-full max-w-md p-6 rounded-2xl">
-            <h2 class="text-xl font-bold mb-4">API Configuration</h2>
-            <div class="space-y-4">
-                <div><label class="text-xs text-slate-400">Endpoint URL</label><input type="text" id="cfg-url" class="w-full bg-slate-900 border border-slate-700 rounded p-2 mt-1 text-sm" value="https://openrouter.ai/api/v1/chat/completions"></div>
-                <div><label class="text-xs text-slate-400">API Key</label><input type="password" id="cfg-key" class="w-full bg-slate-900 border border-slate-700 rounded p-2 mt-1 text-sm"></div>
-                <div><label class="text-xs text-slate-400">Model ID</label><input type="text" id="cfg-model" class="w-full bg-slate-900 border border-slate-700 rounded p-2 mt-1 text-sm" value="deepseek/deepseek-r1:free"></div>
+    <div id="settings-modal" class="fixed inset-0 bg-black/95 flex items-center justify-center hidden z-50 p-6">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-4xl p-8 rounded-3xl max-h-[90vh] flex flex-col shadow-2xl">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-black tracking-tight">API SETTINGS</h2>
+                <button onclick="toggleModal(false)" class="text-slate-500 hover:text-white">✕</button>
             </div>
-            <div class="mt-6 flex justify-end gap-3"><button onclick="toggleModal(false)" class="text-slate-400">Close</button><button onclick="saveSettings()" class="bg-blue-600 px-6 py-2 rounded-lg font-bold">Save</button></div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 overflow-y-auto pr-4 no-scrollbar">
+                <div class="space-y-6">
+                    <h3 class="text-xs font-black text-blue-500 uppercase tracking-widest border-b border-slate-800 pb-2">Endpoint Configuration</h3>
+                    <div><label class="text-[10px] font-bold text-slate-400 uppercase">Gateway URL</label>
+                        <input type="text" id="cfg-url" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs mt-1 text-blue-400 font-mono" value="https://openrouter.ai/api/v1/chat/completions">
+                    </div>
+                    <div><label class="text-[10px] font-bold text-slate-400 uppercase">Model Selection</label>
+                        <input type="text" id="cfg-model" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs mt-1 text-emerald-400 font-mono" value="deepseek/deepseek-r1:free">
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <h3 class="text-xs font-black text-blue-500 uppercase tracking-widest border-b border-slate-800 pb-2 flex items-center justify-between">
+                        Key Vault
+                        <span id="validation-spinner" class="hidden text-[10px] text-yellow-500 animate-pulse">Validating Key...</span>
+                    </h3>
+                    <div class="flex gap-2">
+                        <input type="text" id="new-key-label" placeholder="Key Name" class="w-1/3 bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs">
+                        <input type="password" id="new-key-val" placeholder="sk-or-..." class="flex-1 bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs">
+                        <button onclick="validateAndAddKey()" id="add-key-btn" class="bg-blue-600 hover:bg-blue-500 px-4 rounded-lg font-bold text-white transition-all">+</button>
+                    </div>
+                    <div id="keys-container" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar"></div>
+                </div>
+            </div>
+
+            <div class="mt-10 flex justify-end gap-4 pt-6 border-t border-slate-800">
+                <button onclick="saveGlobalSettings()" class="bg-white text-slate-900 px-10 py-3 rounded-xl font-black text-xs uppercase hover:bg-blue-500 hover:text-white transition-all">Save Changes</button>
+            </div>
         </div>
     </div>
 
     <script>
         const SYSTEM_PROMPTS = {
-            html: "You are an expert Frontend Dev. Output ONLY raw HTML/Tailwind. No markdown.",
-            php: "You are a Fullstack PHP Dev. Output a single-file PHP script containing logic and frontend. Output ONLY raw code. Use <?php tag. No markdown."
+            html: "You are a Principal Frontend Engineer. Output ONLY raw, functional HTML code with Tailwind CSS. No markdown formatting. No ``` blocks. Start with <!DOCTYPE html>.",
+            php: "You are a Principal Backend Engineer. Output a single-file PHP script that includes both logic and a styled frontend. No markdown formatting. No ``` blocks. Start with <?php."
         };
 
-        let db = JSON.parse(localStorage.getItem('builder_db') || '{"projects": []}');
-        let activeIdx = null;
+        // Database Schema v4
+        let db = JSON.parse(localStorage.getItem('architect_v4_db')) || {
+            projects: [],
+            settings: {
+                url: "https://openrouter.ai/api/v1/chat/completions",
+                model: "deepseek/deepseek-r1:free",
+                keys: []
+            }
+        };
 
-        function saveToDisk() { localStorage.setItem('builder_db', JSON.stringify(db)); }
+        let activeProjectIdx = null;
 
-        function saveSettings() {
-            const s = { url: document.getElementById('cfg-url').value, key: document.getElementById('cfg-key').value, model: document.getElementById('cfg-model').value };
-            localStorage.setItem('builder_settings', JSON.stringify(s));
+        function init() {
+            renderKeys();
+            renderUI();
+            document.getElementById('cfg-url').value = db.settings.url;
+            document.getElementById('cfg-model').value = db.settings.model;
+        }
+
+        function toggleModal(s) { document.getElementById('settings-modal').classList.toggle('hidden', !s); }
+
+        async function validateAndAddKey() {
+            const labelInput = document.getElementById('new-key-label');
+            const valInput = document.getElementById('new-key-val');
+            const btn = document.getElementById('add-key-btn');
+            const spinner = document.getElementById('validation-spinner');
+
+            if (!valInput.value.trim()) return;
+            
+            btn.disabled = true;
+            spinner.classList.remove('hidden');
+
+            try {
+                // Official OpenRouter Key Verification Endpoint
+                const res = await fetch("https://openrouter.ai/api/v1/auth/key", {
+                    method: 'GET',
+                    headers: { 'Authorization': `Bearer ${valInput.value.trim()}` }
+                });
+                
+                const text = await res.text();
+                if (!res.ok) throw new Error(text);
+                
+                const data = JSON.parse(text);
+                const limit = data.data?.limit ? ` ($${data.data.limit.toFixed(2)})` : '';
+                
+                db.settings.keys.push({ 
+                    label: (labelInput.value || 'Key') + limit, 
+                    val: valInput.value.trim(),
+                    status: 'valid' 
+                });
+
+                labelInput.value = '';
+                valInput.value = '';
+                renderKeys();
+            } catch (e) {
+                alert("Key Validation Failed. Please check your OpenRouter credits and key permissions.");
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('hidden');
+            }
+        }
+
+        function deleteKey(i) {
+            db.settings.keys.splice(i, 1);
+            renderKeys();
+        }
+
+        function renderKeys() {
+            const container = document.getElementById('keys-container');
+            const selector = document.getElementById('active-key-select');
+            
+            container.innerHTML = db.settings.keys.map((k, i) => `
+                <div class="flex items-center justify-between bg-slate-950 p-3 rounded-xl border border-slate-800 key-row group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-2 h-2 rounded-full bg-emerald-500 shadow-lg shadow-emerald-500/50"></div>
+                        <span class="text-xs font-medium text-slate-300">${k.label}</span>
+                    </div>
+                    <button onclick="deleteKey(${i})" class="text-slate-600 hover:text-red-500 transition-opacity opacity-0 group-hover:opacity-100">✕</button>
+                </div>
+            `).join('');
+
+            selector.innerHTML = db.settings.keys.map(k => `<option value="${k.val}">● ${k.label}</option>`).join('') || '<option disabled>NO KEYS ADDED</option>';
+        }
+
+        function saveGlobalSettings() {
+            db.settings.url = document.getElementById('cfg-url').value;
+            db.settings.model = document.getElementById('cfg-model').value;
+            localStorage.setItem('architect_v4_db', JSON.stringify(db));
             toggleModal(false);
         }
 
-        function getSettings() { return JSON.parse(localStorage.getItem('builder_settings')) || { url: "https://openrouter.ai/api/v1/chat/completions", key: "", model: "deepseek/deepseek-r1:free" }; }
-
         async function generateSite() {
-            const prompt = document.getElementById('user-prompt').value;
-            const settings = getSettings();
+            const promptInput = document.getElementById('user-prompt');
+            const key = document.getElementById('active-key-select').value;
             const mode = document.getElementById('mode-selector').value;
+            const statusDot = document.getElementById('status-dot');
+            const statusText = document.getElementById('status-text');
 
-            if (!settings.key) return alert("API Key Required in Settings");
+            if (!key || key === 'NO KEYS ADDED') return alert("Access Denied: Add an API Key in Settings.");
+            if (!promptInput.value.trim()) return;
 
             const btn = document.getElementById('send-btn');
-            btn.disabled = true; btn.innerText = "Processing...";
+            btn.disabled = true;
+            statusDot.className = "w-2 h-2 rounded-full bg-yellow-500 animate-pulse";
+            statusText.innerText = "Architecting...";
 
             try {
-                const response = await fetch(settings.url, {
+                const response = await fetch(db.settings.url, {
                     method: 'POST',
-                    headers: { 'Authorization': `Bearer ${settings.key}`, 'Content-Type': 'application/json' },
+                    headers: { 
+                        'Authorization': `Bearer ${key}`, 
+                        'Content-Type': 'application/json',
+                        'HTTP-Referer': window.location.origin
+                    },
                     body: JSON.stringify({
-                        model: settings.model,
-                        messages: [{ role: "system", content: SYSTEM_PROMPTS[mode] }, { role: "user", content: prompt }]
+                        model: db.settings.model,
+                        messages: [{ role: "system", content: SYSTEM_PROMPTS[mode] }, { role: "user", content: promptInput.value }]
                     })
                 });
 
                 const text = await response.text();
-                if (!response.ok) { alert("API Error: " + text); return; }
+                if (!response.ok) throw new Error(text);
 
                 const data = JSON.parse(text);
                 const rawCode = data.choices[0].message.content.trim().replace(/^```(html|php)?/g, "").replace(/```$/g, "");
 
-                if (activeIdx === null) {
-                    db.projects.unshift({ id: Date.now(), name: prompt.substring(0, 15), versions: [] });
-                    activeIdx = 0;
+                if (activeProjectIdx === null) {
+                    db.projects.unshift({ name: promptInput.value.substring(0, 20) + "...", versions: [] });
+                    activeProjectIdx = 0;
                 }
 
-                db.projects[activeIdx].versions.unshift({ timestamp: new Date().toLocaleTimeString(), code: rawCode, mode: mode });
-                saveToDisk();
+                db.projects[activeProjectIdx].versions.unshift({ 
+                    timestamp: new Date().toLocaleTimeString(), 
+                    code: rawCode, 
+                    mode: mode 
+                });
+
+                localStorage.setItem('architect_v4_db', JSON.stringify(db));
                 renderUI();
-                updatePreview(rawCode, mode);
-                document.getElementById('user-prompt').value = "";
-            } catch (e) { alert("System Error: " + e.message); } finally { btn.disabled = false; btn.innerText = "Send"; }
+                updateDisplay(rawCode, mode);
+                promptInput.value = "";
+                statusText.innerText = "Success";
+                statusDot.className = "w-2 h-2 rounded-full bg-emerald-500";
+            } catch (e) {
+                alert("API Breakdown: " + e.message);
+                statusText.innerText = "Error";
+                statusDot.className = "w-2 h-2 rounded-full bg-red-500";
+            } finally {
+                btn.disabled = false;
+            }
         }
 
-        function updatePreview(code, mode) {
+        function updateDisplay(code, mode) {
             const frame = document.getElementById('preview-frame');
             document.getElementById('code-editor').value = code;
+            
             if (mode === 'php') {
-                frame.srcdoc = `<body style="font-family:sans-serif; padding:40px; text-align:center;">
-                    <h2 style="color:#1e293b">PHP Code Generated</h2>
-                    <p style="color:#64748b">Browsers cannot execute PHP. Use the <b>Download</b> button to run this on a server.</p>
-                    <pre style="text-align:left; background:#f1f5f9; padding:20px; border-radius:8px; overflow:auto; max-height:300px;">${code.replace(/</g, "&lt;")}</pre>
-                </body>`;
+                frame.srcdoc = `
+                    <body style="background:#0f172a; color:#94a3b8; font-family:sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; text-align:center;">
+                        <div style="border:1px solid #334155; padding:3rem; border-radius:2rem; background:#1e293b; border: 1px solid rgba(255,255,255,0.1)">
+                            <h1 style="color:white; font-size:1.5rem">PHP Script Generated</h1>
+                            <p>This code contains server-side logic and cannot be executed in the browser preview.</p>
+                            <div style="background:black; color:#4ade80; padding:1rem; border-radius:0.5rem; font-family:monospace; margin-top:1rem; text-align:left; font-size:11px">
+                                ${code.substring(0, 300).replace(/</g, "&lt;")}...
+                            </div>
+                        </div>
+                    </body>`;
             } else {
                 frame.srcdoc = code;
             }
@@ -167,27 +316,25 @@
         function renderUI() {
             const pList = document.getElementById('project-list');
             pList.innerHTML = db.projects.map((p, i) => `
-                <button onclick="switchProject(${i})" class="w-full text-left p-2 rounded truncate ${i === activeIdx ? 'bg-slate-700' : 'hover:bg-slate-800'}">
+                <button onclick="switchProject(${i})" class="w-full text-left px-3 py-2 rounded-lg text-xs truncate transition-all ${i === activeProjectIdx ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30' : 'text-slate-400 hover:bg-slate-800'}">
                     📁 ${p.name}
                 </button>
             `).join('');
 
             const vList = document.getElementById('version-list');
-            if (activeIdx !== null && db.projects[activeIdx].versions.length) {
-                vList.innerHTML = db.projects[activeIdx].versions.map((v, i) => `
-                    <div onclick="restoreVersion(${i})" class="cursor-pointer p-1 hover:text-white transition">
-                        v${db.projects[activeIdx].versions.length - i} - ${v.timestamp} (${v.mode})
+            if (activeProjectIdx !== null) {
+                vList.innerHTML = db.projects[activeProjectIdx].versions.map((v, i) => `
+                    <div onclick="restoreVersion(${i})" class="cursor-pointer text-[10px] p-2 rounded-md hover:bg-slate-800 text-slate-500 hover:text-white transition-colors flex justify-between items-center group">
+                        <span>v${db.projects[activeProjectIdx].versions.length - i} — ${v.timestamp}</span>
+                        <span class="opacity-0 group-hover:opacity-100 text-blue-500 font-bold">${v.mode.toUpperCase()}</span>
                     </div>
                 `).join('');
-            } else {
-                vList.innerHTML = "No versions yet";
             }
         }
 
-        function switchProject(i) { activeIdx = i; const v = db.projects[i].versions[0]; updatePreview(v.code, v.mode); renderUI(); }
-        function restoreVersion(vi) { const v = db.projects[activeIdx].versions[vi]; updatePreview(v.code, v.mode); }
-        function createNewProject() { activeIdx = null; updatePreview("", "html"); renderUI(); }
-        function toggleModal(s) { document.getElementById('settings-modal').classList.toggle('hidden', !s); }
+        function switchProject(i) { activeProjectIdx = i; const v = db.projects[i].versions[0]; updateDisplay(v.code, v.mode); renderUI(); }
+        function restoreVersion(vi) { const v = db.projects[activeProjectIdx].versions[vi]; updateDisplay(v.code, v.mode); }
+        function createNewProject() { activeProjectIdx = null; updateDisplay("", "html"); renderUI(); }
         function setView(v) { 
             const isP = v === 'preview';
             document.getElementById('view-preview').classList.toggle('hidden', !isP);
@@ -195,21 +342,17 @@
             document.getElementById('btn-preview').classList.toggle('active-tab', isP);
             document.getElementById('btn-code').classList.toggle('active-tab', !isP);
         }
+        
         function downloadCode() {
             const code = document.getElementById('code-editor').value;
             const mode = document.getElementById('mode-selector').value;
-            const blob = new Blob([code], { type: 'text/plain' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = mode === 'php' ? 'index.php' : 'index.html';
-            a.click();
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(new Blob([code], { type: 'text/plain' }));
+            link.download = `architect-export.${mode === 'php' ? 'php' : 'html'}`;
+            link.click();
         }
 
-        // Init settings inputs
-        const s = getSettings();
-        document.getElementById('cfg-url').value = s.url;
-        document.getElementById('cfg-model').value = s.model;
-        renderUI();
+        init();
     </script>
 </body>
 </html>
